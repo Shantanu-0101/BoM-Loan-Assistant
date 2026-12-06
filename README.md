@@ -224,7 +224,7 @@ Target was at least 80% correct; both modes meet it.
 3. **q10, education loan collateral (both modes).** Only the Model scheme was mentioned; the no-collateral Maha Scholar scheme (up to Rs 40 lakh) was missed in the vector run.
 4. **Gold-loan rate.** The bank's own page says 8.75% in the headline and "starts from 8.35%" lower down. The assistant reports both. That is faithful, not a bug.
 
-## 7. Challenges Faced
+## 7. Challenges Faced:
 
 The full list, with timestamps, is in `docs/ERROR_LOG.md`.
 

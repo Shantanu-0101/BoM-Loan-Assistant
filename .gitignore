@@ -7,6 +7,7 @@ __pycache__/
 *.egg-info/
 # private working docs (not part of the submission)
 BOM_LOAN_ASSISTANT_SPEC.md
+EXPLAIN_MY_PROJECT.md
 data/raw/html/*
 !data/raw/html/.gitkeep
 *.log
