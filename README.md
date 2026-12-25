@@ -78,6 +78,15 @@ python -m loan_assistant.evaluate --mode both            # vector and hybrid; an
 python -m loan_assistant.evaluate --mode hybrid --no-judge
 ```
 
+**Troubleshooting**
+
+| Problem | Fix |
+|---|---|
+| `Filename too long` while cloning on Windows | Clone into a short folder, or run `git config --global core.longpaths true` first. |
+| `No module named loan_assistant` | Activate `.venv` and run `pip install -e .`. |
+| `Could not load the knowledge base` | The files in `index/` are missing or out of date. Run `python -m loan_assistant.build --step index`. |
+| The language model could not answer | Check `GROQ_API_KEY` in `.env`. If the key is fine, it is probably the rate limit below. |
+
 Note: the free Groq tier allows about 8,000 tokens a minute for this model, and one answer costs about 2,500. Asking several questions in quick succession can hit that limit; wait a few seconds and ask again.
 
 ### Project structure
@@ -95,12 +104,14 @@ bom-loan-assistant/
 │   ├── evaluate.py               # 25-question evaluation with a Gemini judge
 │   └── config.py                 # model names and retrieval settings
 ├── data/
-│   ├── raw/                      # urls.csv, manifest.csv, kept PDFs
+│   ├── raw/                      # urls.csv, manifest.csv, extracted PDF text
 │   └── processed/                # pages/, knowledge_base.md, chunks.jsonl, stats.json
 ├── index/                        # faiss.index, chunks_meta.json
 ├── eval/                         # questions, hand grades, results, cached answers
 ├── tests/                        # unit tests and HTML fixtures
 ├── docs/                         # screenshot, pipeline diagram, AI tools log, error log
+├── deliverables/                 # project report (PDF) and walkthrough notebook
+├── .devcontainer/                # ready-made setup for GitHub Codespaces / VS Code
 └── .env.example, pyproject.toml, requirements.txt
 ```
 
@@ -224,7 +235,7 @@ Target was at least 80% correct; both modes meet it.
 3. **q10, education loan collateral (both modes).** Only the Model scheme was mentioned; the no-collateral Maha Scholar scheme (up to Rs 40 lakh) was missed in the vector run.
 4. **Gold-loan rate.** The bank's own page says 8.75% in the headline and "starts from 8.35%" lower down. The assistant reports both. That is faithful, not a bug.
 
-## 7. Challenges Faced:
+## 7. Challenges Faced
 
 The full list, with timestamps, is in `docs/ERROR_LOG.md`.
 
@@ -240,7 +251,7 @@ The full list, with timestamps, is in `docs/ERROR_LOG.md`.
 
 ## 8. AI Tools Used
 
-Claude Code (Sonnet) wrote most of the code and tests under my direction; Groq `gpt-oss-120b` is the runtime answer model; Gemini is the fallback and the judge. The full log, one row per tool and phase, is in [`docs/AI_TOOLS_LOG.md`](docs/AI_TOOLS_LOG.md). Details, one row per tool and phase, are in [`docs/AI_TOOLS_LOG.md`](docs/AI_TOOLS_LOG.md).
+Claude Code (Sonnet) wrote most of the code and tests under my direction; Groq `gpt-oss-120b` is the runtime answer model; Gemini is the fallback and the judge. The full log, one row per tool and phase, is in [`docs/AI_TOOLS_LOG.md`](docs/AI_TOOLS_LOG.md).
 
 ## 9. Potential Improvements
 

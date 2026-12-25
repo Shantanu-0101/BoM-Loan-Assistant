@@ -1,11 +1,15 @@
 from dataclasses import replace
 from datetime import date
+from pathlib import Path
 from typing import Any
 
-from loan_assistant.ask import format_answer
+import pytest
+
+from loan_assistant.ask import format_answer, main
+from loan_assistant.config import settings
 from loan_assistant.rag.generate import Source
 from loan_assistant.rag.pipeline import Answer
-from loan_assistant.rag.retrieve import RetrievedChunk
+from loan_assistant.rag.retrieve import RetrievedChunk, get_retriever
 
 AS_OF = date(2026, 10, 28)
 
@@ -61,3 +65,14 @@ def test_context_is_only_shown_when_asked() -> None:
         "  [1] score=0.033 cosine=0.812 vector_rank=1 bm25_rank=None id=home#rates#1"
         in out.splitlines()
     )
+
+
+def test_missing_index_says_how_to_rebuild(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    get_retriever.cache_clear()
+    monkeypatch.setattr(settings, "index_dir", tmp_path)
+    assert main(["What is the home loan rate?"]) == 1
+    err = capsys.readouterr().err
+    assert "Could not load the knowledge base" in err
+    assert "loan_assistant.build --step index" in err
