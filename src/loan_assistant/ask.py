@@ -44,7 +44,13 @@ def main(argv: list[str] | None = None) -> int:
     logging.basicConfig(level=logging.WARNING, format="%(levelname)s %(message)s")
     sys.stdout.reconfigure(encoding="utf-8")  # type: ignore[union-attr]  # Windows console
     try:
-        answer = Pipeline().ask(args.question, mode=args.mode)
+        pipeline = Pipeline()
+    except (OSError, RuntimeError, ValueError) as exc:  # index missing or out of date
+        print(f"Could not load the knowledge base: {exc}", file=sys.stderr)
+        print("Rebuild it with: python -m loan_assistant.build --step index", file=sys.stderr)
+        return 1
+    try:
+        answer = pipeline.ask(args.question, mode=args.mode)
     except ProviderError as exc:
         print(f"Could not get an answer from the language model: {exc}", file=sys.stderr)
         return 1
