@@ -19,6 +19,13 @@ EXAMPLES = [
     "Are there any processing fee concessions for women or defence personnel on home loans?",
 ]
 OFFICIAL_SITE = "https://bankofmaharashtra.bank.in"
+HOW_IT_WORKS = """
+1. **Check** that the question is not about another bank.
+2. **Search** the bank's pages for the passages that fit best.
+3. **Refuse** if nothing is similar enough to the question.
+4. **Ask** the language model to answer from those passages only.
+5. **Check the numbers:** remove any figure that is not in the passages.
+"""
 
 st.set_page_config(page_title="BoM Loan Assistant", page_icon="🏦", layout="centered")
 
@@ -81,6 +88,8 @@ def main() -> None:
             st.session_state.messages = []
             st.rerun()
         st.divider()
+        with st.expander("How an answer is made"):
+            st.markdown(HOW_IT_WORKS)
         st.caption(
             "Not financial advice. Rates change; confirm at "
             f"[bankofmaharashtra.bank.in]({OFFICIAL_SITE}) or a branch."
@@ -90,7 +99,7 @@ def main() -> None:
         pipeline = get_pipeline()
     except Exception as exc:  # missing index, bad install: tell the user what to run
         st.error(f"Could not load the knowledge base: {exc}")
-        st.code("python -m loan_assistant.build --all", language="bash")
+        st.code("python -m loan_assistant.build --step index", language="bash")
         st.stop()
 
     if "messages" not in st.session_state:
@@ -101,7 +110,7 @@ def main() -> None:
     if not st.session_state.messages:
         st.markdown("**Try one of these:**")
         for i, example in enumerate(EXAMPLES):
-            if st.button(example, key=f"example-{i}", use_container_width=True):
+            if st.button(example, key=f"example-{i}", width="stretch"):
                 st.session_state.pending = example
                 st.rerun()
 
